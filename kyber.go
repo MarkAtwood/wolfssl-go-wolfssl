@@ -25,10 +25,11 @@ package wolfSSL
 // #cgo LDFLAGS: -L/usr/local/lib -lwolfssl
 // #include <wolfssl/options.h>
 // #include <wolfssl/wolfcrypt/error-crypt.h>
-// #include <wolfssl/wolfcrypt/mlkem.h>
 // #include <wolfssl/wolfcrypt/random.h>
 //
-// #ifndef WOLFSSL_HAVE_MLKEM
+// #ifdef WOLFSSL_HAVE_MLKEM
+// #include <wolfssl/wolfcrypt/wc_mlkem.h>
+// #else
 // /* Provide a stub struct so the Go type alias compiles without the real body. */
 // typedef struct MlKemKey {} MlKemKey;
 // #endif
