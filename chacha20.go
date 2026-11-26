@@ -26,7 +26,14 @@ package wolfSSL
 // #include <wolfssl/options.h>
 // #include <wolfssl/wolfcrypt/chacha.h>
 // #ifdef HAVE_CHACHA
-// static int wc_Chacha_SetKey_ex(ChaCha* ctx, const byte* key, word32 keySz) {
+// /* Renamed from wc_Chacha_SetKey_ex: wolfSSL now declares a REAL
+//  * wc_Chacha_SetKey_ex taking a fourth argument (chacha.h:124), so this
+//  * three-argument wrapper collided with it and the build failed with
+//  * "conflicting types for 'wc_Chacha_SetKey_ex'". The sibling SetIV and
+//  * Process wrappers keep their names; only this one clashes.
+//  * See WOLFGUARD-AGILITY-6ytx.35.
+//  */
+// static int go_wc_Chacha_SetKey(ChaCha* ctx, const byte* key, word32 keySz) {
 //     return wc_Chacha_SetKey(ctx, key, keySz);
 // }
 // static int wc_Chacha_SetIV_ex(ChaCha* ctx, const byte* inIv, word32 counter) {
@@ -36,7 +43,7 @@ package wolfSSL
 //     return wc_Chacha_Process(ctx, cipher, plain, msglen);
 // }
 // #else
-// static int wc_Chacha_SetKey_ex(void* ctx, const void* key, unsigned int keySz) {
+// static int go_wc_Chacha_SetKey(void* ctx, const void* key, unsigned int keySz) {
 //     (void)ctx; (void)key; (void)keySz;
 //     return -174;
 // }
@@ -66,7 +73,7 @@ func Wc_Chacha_SetKey(ctx *C.struct_ChaCha, key []byte, keySz int) int {
 	} else {
 		sanKey = (*C.uchar)(unsafe.Pointer(nil))
 	}
-	return int(C.wc_Chacha_SetKey_ex(ctx, sanKey, C.word32(keySz)))
+	return int(C.go_wc_Chacha_SetKey(ctx, sanKey, C.word32(keySz)))
 }
 
 func Wc_Chacha_SetIV(ctx *C.struct_ChaCha, iv []byte, counter uint32) int {

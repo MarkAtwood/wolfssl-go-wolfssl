@@ -30,18 +30,28 @@ package wolfSSL
 // #include <wolfssl/options.h>
 // #include <wolfssl/wolfcrypt/arc4.h>
 // #ifdef NO_RC4
-// #define RC4_KEY_SIZE 1
-// typedef struct Arc4 {} Arc4;
+// /* Under NO_RC4 the library has no wc_Arc4* symbols, so these bodies stand in
+//  * and return NOT_COMPILED_IN. They must NOT redeclare the type, the key size
+//  * or the prototypes: wolfssl/wolfcrypt/arc4.h is not guarded by NO_RC4 and
+//  * declares all three unconditionally, so redeclaring them gives
+//  * "redefinition of 'struct Arc4'" and then a cascade of conflicting types for
+//  * every wc_Arc4 function, because Arc4 has become a different, empty struct.
+//  * See WOLFGUARD-AGILITY-6ytx.35.
+//  */
 // int wc_Arc4Init(Arc4* arc4, void* heap, int devId) {
+//     (void)arc4; (void)heap; (void)devId;
 //     return -174;
 // }
 // void wc_Arc4Free(Arc4* arc4) {
+//     (void)arc4;
 //     return;
 // }
 // int wc_Arc4SetKey(Arc4* arc4, const byte* key, word32 length) {
+//     (void)arc4; (void)key; (void)length;
 //     return -174;
 // }
 // int wc_Arc4Process(Arc4* arc4, byte* out, const byte* in, word32 length) {
+//     (void)arc4; (void)out; (void)in; (void)length;
 //     return -174;
 // }
 // #endif

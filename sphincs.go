@@ -1,3 +1,5 @@
+//go:build wolfssl_sphincs
+
 /* sphincs.go
  *
  * Copyright (C) 2006-2025 wolfSSL Inc.
@@ -18,6 +20,24 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1335, USA
  */
+
+// SPHINCS+ is behind a build tag because wolfSSL deleted
+// wolfssl/wolfcrypt/sphincs.h in 9393d62591 (2026-04-20, "Replace liboqs
+// SPHINCS+ with SLH-DSA in certificate layer"), and this file's cgo preamble
+// includes it. Without the tag any build against a wolfSSL at or after that
+// commit fails with:
+//
+//	sphincs.go:28:11: fatal error: wolfssl/wolfcrypt/sphincs.h: No such file
+//	or directory
+//
+// Nothing else in this package references a SPHINCS symbol, so excluding the
+// file costs nothing to anyone not using it. Build with -tags wolfssl_sphincs
+// against a wolfSSL at or before a057975347, which still ships the header.
+//
+// The reason this went unnoticed is worth recording: a workstation with an
+// older /usr/local install has the header left over, so the compiler finds one
+// the current source tree no longer ships, and both report version 5.9.4. Only
+// a clean machine shows it. See WOLFGUARD-AGILITY-6ytx.35.
 
 package wolfSSL
 
