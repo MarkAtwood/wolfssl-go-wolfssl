@@ -288,7 +288,7 @@ func Wc_ChaCha20Poly1305_UpdateAad(aead *ChaChaPoly_Aead, inAAD []byte, inAADLen
 // Wc_ChaCha20Poly1305_UpdateData encrypts or decrypts inDataLen bytes from
 // inData into outData. inData and outData may alias (in-place). outData must
 // be at least inDataLen bytes. inDataLen must be <= len(inData).
-// If inDataLen is 0, returns 0 immediately without advancing internal state.
+// A zero inDataLen is passed through, because it still advances the AEAD state.
 // Returns 0 on success.
 func Wc_ChaCha20Poly1305_UpdateData(aead *ChaChaPoly_Aead, inData []byte, inDataLen int, outData []byte) int {
 	if inDataLen < 0 || inDataLen > len(inData) {
@@ -298,7 +298,24 @@ func Wc_ChaCha20Poly1305_UpdateData(aead *ChaChaPoly_Aead, inData []byte, inData
 		return -173
 	}
 	if inDataLen == 0 {
-		return 0
+		// A zero-length update is NOT a no-op. wc_ChaCha20Poly1305_UpdateData
+		// sets state to CHACHA20_POLY1305_STATE_DATA unconditionally, and
+		// wc_ChaCha20Poly1305_Final refuses any state but AAD or DATA with
+		// BAD_STATE_E. So returning early here made it impossible to
+		// authenticate an empty payload when there was also no AAD, which is
+		// exactly a WireGuard keepalive: Init, UpdateAad(nothing), Final gave
+		// -192 because neither update ever transitioned.
+		//
+		// C requires non-NULL pointers but reads and writes nothing at length
+		// zero, so a single placeholder byte serves as both. Passing the same
+		// pointer for in and out is the documented in-place form.
+		var placeholder [1]byte
+		return int(C.wc_ChaCha20Poly1305_UpdateData(
+			aead,
+			(*C.uchar)(unsafe.Pointer(&placeholder[0])),
+			(*C.uchar)(unsafe.Pointer(&placeholder[0])),
+			C.word32(0),
+		))
 	}
 	return int(C.wc_ChaCha20Poly1305_UpdateData(
 		aead,
